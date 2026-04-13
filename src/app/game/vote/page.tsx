@@ -45,12 +45,14 @@ export default function VotePage() {
   // Pass currentVoter to HandoffScreen so it shows who the phone should go to next.
   const nextVoterForHandoff = currentVoter ?? null;
 
-  if (!currentVoter) return null;
+  if (!currentVoter && uiState !== "handoff") return null;
 
-  const candidates = session.presentPlayerIds
-    .filter((id) => id !== currentVoter.id)
-    .map((id) => players.find((p) => p.id === id))
-    .filter(Boolean) as typeof players;
+  const candidates = currentVoter
+    ? (session.presentPlayerIds
+        .filter((id) => id !== currentVoter.id)
+        .map((id) => players.find((p) => p.id === id))
+        .filter(Boolean) as typeof players)
+    : [];
 
   function handleVote(candidateId: string) {
     castVote(currentVoter.id, candidateId);
@@ -58,7 +60,7 @@ export default function VotePage() {
   }
 
   function handleHandoffReady() {
-    if (session.status === "completed") {
+    if (session?.status === "completed") {
       router.replace("/game/results");
     } else {
       setUIState("ballot");
