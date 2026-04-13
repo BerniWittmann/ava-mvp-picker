@@ -83,5 +83,8 @@ test("full voting flow redirects to results", async ({ page }) => {
   // Charlie votes for Alice
   await page.getByTestId("vote-btn-p1").click();
 
+  // Confirmation screen — tap to reveal results
+  await page.getByTestId("handoff-ready-btn").click();
+
   await expect(page).toHaveURL(`${BASE}/game/results`);
 });
