@@ -15,20 +15,27 @@ export function HandoffScreen({ nextVoter, onReady }: HandoffScreenProps) {
         📱
       </div>
       <div>
-        <p className="text-sm uppercase tracking-widest mb-2" style={{ color: "var(--ava-ice)" }}>
-          Weiter geben an
-        </p>
         {nextVoter ? (
-          <h2 className="text-3xl font-black text-[--ava-snow]">
-            {nextVoter.name}
-            {nextVoter.number && (
-              <span className="ml-2 text-xl font-semibold" style={{ color: "var(--ava-ice)" }}>
-                #{nextVoter.number}
-              </span>
-            )}
-          </h2>
+          <>
+            <p className="text-sm uppercase tracking-widest mb-2" style={{ color: "var(--ava-ice)" }}>
+              Weiter geben an
+            </p>
+            <h2 className="text-3xl font-black text-[--ava-snow]">
+              {nextVoter.name}
+              {nextVoter.number && (
+                <span className="ml-2 text-xl font-semibold" style={{ color: "var(--ava-ice)" }}>
+                  #{nextVoter.number}
+                </span>
+              )}
+            </h2>
+          </>
         ) : (
-          <h2 className="text-2xl font-black text-[--ava-snow]">Fast fertig!</h2>
+          <>
+            <p className="text-sm uppercase tracking-widest mb-2" style={{ color: "var(--ava-ice)" }}>
+              Abstimmung beendet
+            </p>
+            <h2 className="text-2xl font-black text-[--ava-snow]">Alle haben abgestimmt!</h2>
+          </>
         )}
       </div>
       <button
@@ -37,7 +44,7 @@ export function HandoffScreen({ nextVoter, onReady }: HandoffScreenProps) {
         style={{ background: "linear-gradient(135deg, var(--ava-ice), var(--ava-ice-bright))" }}
         data-testid="handoff-ready-btn"
       >
-        Ich bin bereit
+        {nextVoter ? "Ich bin bereit" : "Ergebnis anzeigen"}
       </button>
     </div>
   );

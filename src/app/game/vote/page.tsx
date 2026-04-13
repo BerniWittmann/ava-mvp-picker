@@ -26,12 +26,13 @@ export default function VotePage() {
     if (!mounted) return;
     if (!session) {
       router.replace("/");
-    } else if (session.status === "completed") {
+    } else if (session.status === "completed" && uiState !== "handoff") {
       router.replace("/game/results");
     }
-  }, [session, router, mounted]);
+  }, [session, router, mounted, uiState]);
 
-  if (!mounted || !session || session.status !== "voting") return null;
+  if (!mounted || !session) return null;
+  if (session.status !== "voting" && uiState !== "handoff") return null;
 
   const votedIds = new Set(session.votes.map((v) => v.voterId));
   const pendingVoters = session.presentPlayerIds
@@ -57,7 +58,11 @@ export default function VotePage() {
   }
 
   function handleHandoffReady() {
-    setUIState("ballot");
+    if (session.status === "completed") {
+      router.replace("/game/results");
+    } else {
+      setUIState("ballot");
+    }
   }
 
   return (
