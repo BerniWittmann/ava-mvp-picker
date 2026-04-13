@@ -26,12 +26,13 @@ export default function VotePage() {
     if (!mounted) return;
     if (!session) {
       router.replace("/");
-    } else if (session.status === "completed") {
+    } else if (session.status === "completed" && uiState !== "handoff") {
       router.replace("/game/results");
     }
-  }, [session, router, mounted]);
+  }, [session, router, mounted, uiState]);
 
-  if (!mounted || !session || session.status !== "voting") return null;
+  if (!mounted || !session) return null;
+  if (session.status !== "voting" && uiState !== "handoff") return null;
 
   const votedIds = new Set(session.votes.map((v) => v.voterId));
   const pendingVoters = session.presentPlayerIds
@@ -44,12 +45,14 @@ export default function VotePage() {
   // Pass currentVoter to HandoffScreen so it shows who the phone should go to next.
   const nextVoterForHandoff = currentVoter ?? null;
 
-  if (!currentVoter) return null;
+  if (!currentVoter && uiState !== "handoff") return null;
 
-  const candidates = session.presentPlayerIds
-    .filter((id) => id !== currentVoter.id)
-    .map((id) => players.find((p) => p.id === id))
-    .filter(Boolean) as typeof players;
+  const candidates = currentVoter
+    ? (session.presentPlayerIds
+        .filter((id) => id !== currentVoter.id)
+        .map((id) => players.find((p) => p.id === id))
+        .filter(Boolean) as typeof players)
+    : [];
 
   function handleVote(candidateId: string) {
     castVote(currentVoter.id, candidateId);
@@ -57,7 +60,11 @@ export default function VotePage() {
   }
 
   function handleHandoffReady() {
-    setUIState("ballot");
+    if (session?.status === "completed") {
+      router.replace("/game/results");
+    } else {
+      setUIState("ballot");
+    }
   }
 
   return (
